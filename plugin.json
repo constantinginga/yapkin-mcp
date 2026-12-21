@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "yapkin",
+  "version": "0.1.0",
+  "description": "Connects your agent to the official Yapkin remote MCP server: save words and phrases you are learning as Yapkin flashcards, list your deck and see what is due to review. Sign in with your Yapkin account (OAuth).",
+  "author": {
+    "name": "Yapkin",
+    "email": "contact@yapkin.app",
+    "url": "https://yapkin.app"
+  },
+  "homepage": "https://yapkin.app/developers",
+  "repository": "https://github.com/constantinginga/yapkin-mcp",
+  "license": "MIT",
+  "keywords": ["yapkin", "mcp", "language-learning", "flashcards", "spaced-repetition", "spanish"]
+}

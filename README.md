@@ -68,6 +68,17 @@ claude mcp add --transport http yapkin https://mcp.yapkin.app/mcp
 gemini extensions install https://github.com/constantinginga/yapkin-mcp
 ```
 
+### Hermes Agent
+
+This repository is also a portable Agent Plugin (`plugin.json`, `mcp.json` and a `yapkin` skill):
+
+```bash
+hermes plugins install constantinginga/yapkin-mcp --no-enable
+hermes plugins enable yapkin
+```
+
+What it does: adds one remote MCP server, `https://mcp.yapkin.app/mcp`, which calls Yapkin's servers over HTTPS. Signing in uses OAuth in your browser; Hermes stores the token. It runs no shell commands, starts no local processes and reads no files outside the plugin.
+
 ### ChatGPT (developer mode), Windsurf, Cline and others
 
 Add a remote MCP server with the URL `https://mcp.yapkin.app/mcp`. Clients without remote support can use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
