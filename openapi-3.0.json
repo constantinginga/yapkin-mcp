@@ -1,0 +1,698 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Yapkin API",
+    "version": "1.0.0",
+    "description": "Read and add to your Yapkin flashcards. Yapkin is a language app that gets you speaking. Make an API key in the Yapkin app under Settings, then API keys.",
+    "contact": {
+      "email": "contact@yapkin.app",
+      "url": "https://yapkin.app/developers"
+    },
+    "termsOfService": "https://yapkin.app/terms"
+  },
+  "externalDocs": {
+    "url": "https://yapkin.app/developers",
+    "description": "Yapkin API docs"
+  },
+  "servers": [
+    {
+      "url": "https://api.yapkin.app/v1"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Account"
+    },
+    {
+      "name": "Flashcards"
+    }
+  ],
+  "paths": {
+    "/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "getMe",
+        "summary": "Your courses",
+        "description": "The course you're learning now, every course you can use, and whether you have Yapkin Premium.",
+        "responses": {
+          "200": {
+            "description": "Your courses.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "activeCourse",
+                    "courses",
+                    "premium"
+                  ],
+                  "properties": {
+                    "activeCourse": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Course"
+                        }
+                      ],
+                      "nullable": true
+                    },
+                    "courses": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Course"
+                      }
+                    },
+                    "premium": {
+                      "type": "boolean",
+                      "description": "True when the account has Yapkin Premium."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/flashcards": {
+      "get": {
+        "tags": [
+          "Flashcards"
+        ],
+        "operationId": "listFlashcards",
+        "summary": "List flashcards",
+        "description": "Your flashcards in one course, soonest due first.",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A course id from /me. Defaults to the course you're learning in the app."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor from the previous page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of flashcards.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "courseId",
+                    "cards",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Flashcard"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Flashcards"
+        ],
+        "operationId": "addFlashcard",
+        "summary": "Add a flashcard",
+        "description": "Saves a word or phrase to your deck. If you already have it, nothing changes and the existing card comes back with created set to false.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text",
+                  "meaning"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "example": "\u00bfMe trae la cuenta, por favor?"
+                  },
+                  "meaning": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "Could you bring me the bill, please?"
+                  },
+                  "course": {
+                    "type": "string",
+                    "description": "A course id from /me. Defaults to the course you're learning."
+                  },
+                  "example": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "description": "The sentence the phrase came from. Must contain text."
+                  },
+                  "sourceUrl": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "format": "uri",
+                    "description": "The page it came from (http or https)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedFlashcard"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Already in your deck.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedFlashcard"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/flashcards/due": {
+      "get": {
+        "tags": [
+          "Flashcards"
+        ],
+        "operationId": "getDueFlashcards",
+        "summary": "How many cards are due",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A course id from /me. Defaults to the course you're learning in the app."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Due count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "courseId",
+                    "dueCount",
+                    "more"
+                  ],
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "dueCount": {
+                      "type": "integer",
+                      "maximum": 99
+                    },
+                    "more": {
+                      "type": "boolean",
+                      "description": "More than 99 are due."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/meanings": {
+      "post": {
+        "operationId": "suggestMeaning",
+        "summary": "Suggest a meaning",
+        "description": "Suggests the English meaning of a word or phrase in the language you're learning, using the sentence it came from. Up to 60 an hour.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "context": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "description": "The sentence it came from."
+                  },
+                  "course": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A suggested meaning",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "maxLength": 120
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Missing or deleted key"
+          },
+          "404": {
+            "description": "No course to use"
+          },
+          "429": {
+            "description": "Too many lookups"
+          },
+          "503": {
+            "description": "No suggestion right now"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/practice": {
+      "get": {
+        "operationId": "getPracticeRound",
+        "summary": "Get a practice round",
+        "description": "Needs Yapkin Premium. Cards due now, soonest first, with Yapkin's recording when there is one.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          },
+          {
+            "name": "course",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A round",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or deleted key"
+          },
+          "404": {
+            "description": "No course to use"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/flashcards/review": {
+      "post": {
+        "operationId": "reviewFlashcard",
+        "summary": "Answer a card",
+        "description": "Needs Yapkin Premium. Records one answer with the same scheduling as the app. Pass `timeZone` to count it toward the streak and daily goal.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "answer"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string",
+                    "enum": [
+                      "again",
+                      "good"
+                    ]
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "example": "Europe/Madrid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Strength after and before, and when it's due next",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "strength": {
+                      "type": "integer"
+                    },
+                    "before": {
+                      "type": "integer"
+                    },
+                    "dueAt": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Missing or deleted key"
+          },
+          "404": {
+            "description": "No such card"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "yk_live_\u2026",
+        "description": "Make a key in the Yapkin app: Settings, then API keys."
+      }
+    },
+    "schemas": {
+      "Course": {
+        "type": "object",
+        "required": [
+          "id",
+          "language",
+          "languageCode"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "spanish-beginner"
+          },
+          "language": {
+            "type": "string",
+            "example": "Spanish"
+          },
+          "languageCode": {
+            "type": "string",
+            "example": "es-ES"
+          }
+        }
+      },
+      "Flashcard": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "meaning",
+          "source",
+          "strength",
+          "favorite",
+          "known",
+          "dueAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Card id."
+          },
+          "text": {
+            "type": "string",
+            "description": "The phrase in the language you're learning."
+          },
+          "meaning": {
+            "type": "string",
+            "description": "What it means in English."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "library",
+              "capture",
+              "correction",
+              "dare",
+              "api"
+            ],
+            "description": "Where the card came from: a lesson (library), Yapkin's chat (capture, correction, dare) or the API."
+          },
+          "strength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "How well you know it, 0 (new) to 3 (strong)."
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "known": {
+            "type": "boolean",
+            "description": "Marked as 'I know this' and left out of reviews."
+          },
+          "dueAt": {
+            "type": "integer",
+            "description": "When it's next due, in Unix milliseconds. Null when it's marked as known.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "Unix milliseconds."
+          },
+          "example": {
+            "type": "string",
+            "description": "The sentence the card was saved from.",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "The page it was saved from.",
+            "nullable": true
+          }
+        }
+      },
+      "SavedFlashcard": {
+        "type": "object",
+        "required": [
+          "created",
+          "card"
+        ],
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "card": {
+            "$ref": "#/components/schemas/Flashcard"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "unauthorized",
+                  "rate_limited",
+                  "invalid_request",
+                  "invalid_card",
+                  "course_not_found"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Something went wrong. The message says what.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
