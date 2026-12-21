@@ -62,6 +62,12 @@ claude mcp add --transport http yapkin https://mcp.yapkin.app/mcp
 }
 ```
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/constantinginga/yapkin-mcp
+```
+
 ### ChatGPT (developer mode), Windsurf, Cline and others
 
 Add a remote MCP server with the URL `https://mcp.yapkin.app/mcp`. Clients without remote support can use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):

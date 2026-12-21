@@ -1,0 +1,19 @@
+{
+  "name": "yapkin",
+  "version": "0.1.0",
+  "description": "Save words and phrases you're learning to your Yapkin language flashcards, review your deck and see what's due, through OAuth.",
+  "author": {
+    "name": "Yapkin",
+    "email": "contact@yapkin.app"
+  },
+  "homepage": "https://yapkin.app/developers",
+  "repository": "https://github.com/constantinginga/yapkin-mcp",
+  "license": "MIT",
+  "keywords": ["language-learning", "flashcards", "spanish", "mcp"],
+  "logo": "logo.png",
+  "mcpServers": {
+    "yapkin": {
+      "url": "https://mcp.yapkin.app/mcp"
+    }
+  }
+}

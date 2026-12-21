@@ -1,0 +1,11 @@
+{
+  "name": "yapkin",
+  "version": "0.1.0",
+  "description": "Save words and phrases to your Yapkin language flashcards and see what's due to review.",
+  "mcpServers": {
+    "yapkin": {
+      "httpUrl": "https://mcp.yapkin.app/mcp",
+      "timeout": 30000
+    }
+  }
+}
