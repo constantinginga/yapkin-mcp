@@ -70,14 +70,29 @@ gemini extensions install https://github.com/constantinginga/yapkin-mcp
 
 ### Hermes Agent
 
-This repository is also a portable Agent Plugin (`plugin.json`, `mcp.json` and a `yapkin` skill):
+This repository is also a portable Agent Plugin (`plugin.json`, `mcp.json` and a `yapkin` skill). Hermes needs MCP support; with a pip install that is the `mcp` extra (`pip install "hermes-agent[mcp]"`).
 
 ```bash
-hermes plugins install constantinginga/yapkin-mcp --no-enable
+hermes plugins install yapkin          # from the Hermes plugin catalog
+# or: hermes plugins install constantinginga/yapkin-mcp
 hermes plugins enable yapkin
 ```
 
-What it does: adds one remote MCP server, `https://mcp.yapkin.app/mcp`, which calls Yapkin's servers over HTTPS. Signing in uses OAuth in your browser; Hermes stores the token. It runs no shell commands, starts no local processes and reads no files outside the plugin.
+Then add the server with OAuth to `~/.hermes/config.yaml` and sign in with your Yapkin account:
+
+```yaml
+mcp_servers:
+  yapkin:
+    url: "https://mcp.yapkin.app/mcp"
+    auth: oauth
+```
+
+```bash
+hermes mcp login yapkin
+hermes mcp test yapkin
+```
+
+What it does: adds one hosted MCP server, `https://mcp.yapkin.app/mcp`. The words and meanings you save are sent to Yapkin over HTTPS. Sign-in is OAuth in your browser and Hermes stores the token; no API key is kept in the plugin. It runs no shell commands, starts no local processes and reads no files outside the plugin.
 
 ### ChatGPT (developer mode), Windsurf, Cline and others
 
