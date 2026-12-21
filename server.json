@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.yapkin/yapkin",
+  "title": "Yapkin",
+  "description": "Save words and phrases to your Yapkin language flashcards and see what's due to review.",
+  "version": "0.1.0",
+  "websiteUrl": "https://yapkin.app/developers",
+  "icons": [
+    { "src": "https://yapkin.app/icon.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://mcp.yapkin.app/mcp" }
+  ]
+}
