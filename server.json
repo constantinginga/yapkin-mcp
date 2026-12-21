@@ -3,12 +3,25 @@
   "name": "app.yapkin/yapkin",
   "title": "Yapkin",
   "description": "Save words and phrases to your Yapkin language flashcards and see what's due to review.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://yapkin.app/developers",
+  "repository": {
+    "url": "https://github.com/constantinginga/yapkin-mcp",
+    "source": "github"
+  },
   "icons": [
-    { "src": "https://yapkin.app/icon.png", "mimeType": "image/png", "sizes": ["512x512"] }
+    {
+      "src": "https://yapkin.app/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
   ],
   "remotes": [
-    { "type": "streamable-http", "url": "https://mcp.yapkin.app/mcp" }
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.yapkin.app/mcp"
+    }
   ]
 }
